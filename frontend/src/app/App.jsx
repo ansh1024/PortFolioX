@@ -14,22 +14,47 @@ import RiskAssessmentPage from '../pages/RiskAssessmentPage.jsx';
 import ProfilePage from '../pages/ProfilePage.jsx';
 import DecisionJournalPage from '../pages/DecisionJournalPage.jsx';
 import IpoScoringPage from '../pages/IpoScoringPage.jsx';
+import ProtectedRoute from '../components/auth/ProtectedRoute.jsx';
 
 export default function App() {
-  return <BrowserRouter>
-    <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route element={<AuthLayout />}>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegistrationPlaceholder />} />
-      </Route>
-      <Route path="/dashboard" element={<DashboardLayout />}>
-        {dashboardSections.map(section => section.path
-          ? <Route key={section.path} path={section.path} element={section.path === 'ipo-tracker' ? <IpoTrackerPage /> : section.path === 'mutual-funds' ? <MutualFundsPage /> : section.path === 'sip-holdings' ? <SipHoldingsPage /> : section.path === 'risk-assessment' ? <RiskAssessmentPage /> : section.path === 'ipo-scoring' ? <IpoScoringPage /> : section.path === 'decision-journal' ? <DecisionJournalPage /> : section.path === 'profile' ? <ProfilePage /> : <SectionPlaceholder section={section} />} />
-          : <Route key="overview" index element={<OverviewPage />} />)}
-        <Route path="*" element={<RouteNotFound />} />
-      </Route>
-      <Route path="*" element={<RouteNotFound />} />
-    </Routes>
-  </BrowserRouter>;
+  return (
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+
+          <Route element={<AuthLayout />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegistrationPlaceholder />} />
+          </Route>
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard" element={<DashboardLayout />}>
+              {dashboardSections.map(section =>
+                  section.path ? (
+                      <Route
+                          key={section.path}
+                          path={section.path}
+                          element={
+                            section.path === 'ipo-tracker' ? <IpoTrackerPage /> :
+                                section.path === 'mutual-funds' ? <MutualFundsPage /> :
+                                    section.path === 'sip-holdings' ? <SipHoldingsPage /> :
+                                        section.path === 'risk-assessment' ? <RiskAssessmentPage /> :
+                                            section.path === 'ipo-scoring' ? <IpoScoringPage /> :
+                                                section.path === 'decision-journal' ? <DecisionJournalPage /> :
+                                                    section.path === 'profile' ? <ProfilePage /> :
+                                                        <SectionPlaceholder section={section} />
+                          }
+                      />
+                  ) : (
+                      <Route key="overview" index element={<OverviewPage />} />
+                  )
+              )}
+              <Route path="*" element={<RouteNotFound />} />
+            </Route>
+          </Route>
+
+          <Route path="*" element={<RouteNotFound />} />
+        </Routes>
+      </BrowserRouter>
+  );
 }
