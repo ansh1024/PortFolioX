@@ -26,6 +26,6 @@ export async function loadDecisionJournal(api, signal) {
       return [key, data, null];
     } catch(e) { if(e.name === 'AbortError') throw e; return [key,null,e]; }
   }));
-  if (parts.some(([, ,e]) => [401,403].includes(e?.status))) return { status:'blocked',entries:null,ipos:null,errors:{} };
+  if (parts.some(([, ,e]) => e?.status===401)) return { status:'blocked',entries:null,ipos:null,errors:{} };
   return { status: parts.every(([, ,e]) => e) ? 'error' : 'ready', ...Object.fromEntries(parts.map(([key,data]) => [key,data])), errors:Object.fromEntries(parts.filter(([, ,e]) => e).map(([key,,e]) => [key,e.message || 'Could not load data.'])) };
 }

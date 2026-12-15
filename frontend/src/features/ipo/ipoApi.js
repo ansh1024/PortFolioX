@@ -1,3 +1,5 @@
+import { validIpo, validApplication } from './ipoModel.js';
+import { uniqueRecords } from '../../api/recordValidation.js';
 import { requestJson, ApiError } from '../../api/client.js';
 const id = value => encodeURIComponent(String(value));
 // A future authenticated caller provides headers/baseUrl or an authenticated transport.
@@ -18,14 +20,14 @@ export function createIpoApi({ request, ...options } = {}) {
 }
 export async function loadTracker(api, signal) {
   if (!api) return { status: 'blocked', ipos: null, applications: null, errors: {} };
-  const entries = await Promise.all([['ipos', 'listIpos'], ['applications', 'listApplications']].map(async ([key, method]) => {
+  const entries = await Promise.all([['ipos', 'listIpos', validIpo, 'ipoId'], ['applications', 'listApplications', validApplication, 'applicationId']].map(async ([key, method, valid, idKey]) => {
     try {
       const data = await api[method]({ signal });
-      if (!Array.isArray(data) || data.some(item => !item || typeof item !== 'object' || Array.isArray(item))) throw new ApiError('The server returned an unexpected record format.');
+      if (!uniqueRecords(data, valid, idKey)) throw new ApiError('The server returned an unexpected record format.');
       return [key, data, null];
     } catch (error) { if (error.name === 'AbortError') throw error; return [key, null, error]; }
   }));
-  if (entries.some(([, , error]) => [401, 403].includes(error?.status))) return { status: 'blocked', ipos: null, applications: null, errors: {} };
+  if (entries.some(([, , error]) => error?.status === 401)) return { status: 'blocked', ipos: null, applications: null, errors: {} };
   return { status: entries.every(([, , error]) => error) ? 'error' : 'ready',
     ...Object.fromEntries(entries.map(([key, data]) => [key, data])),
     errors: Object.fromEntries(entries.filter(([, , error]) => error).map(([key, , error]) => [key, error.message])) };

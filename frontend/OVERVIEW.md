@@ -20,7 +20,7 @@ The real `/dashboard` route contains no fixture financial data. It currently sho
 - **IPO versus mutual fund allocation:** unavailable because comparable costs are missing. The decorative orbit is hidden from assistive technology and has no wedges or percentages. Recharts is deliberately not installed until an actual monetary allocation is supported.
 - **SIP commitments:** kept separate per backend frequency. Weekly/quarterly amounts are never labelled monthly.
 - **Recent activity:** dated journals only. IPO applications have no submission timestamp, so their statuses appear separately without invented chronology.
-- Failed/missing amounts are `—`; only verified empty holding lists yield ₹0. A partial error retains other verified resources. Any 401/403 discards partial account responses.
+- Failed/missing amounts are `—`; only verified empty holding lists yield ₹0. A partial error retains other verified resources. A 401 discards partial account responses. A 403 marks only the denied resource unavailable and preserves independent successful resources.
 
 ## Future connection
 

@@ -1,3 +1,4 @@
+import useOperationGate from '../hooks/useOperationGate.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import IpoDialog from '../components/ipo/IpoDialog.jsx';
@@ -15,6 +16,7 @@ import '../styles/ipo-scoring.css';
 const destination = path => sectionUrl(dashboardSections.find(section => section.path === path));
 export default function IpoScoringPage({ api = null }) {
   const state = useIpoScoring(api);
+  const gate = useOperationGate(api);
   const [selectedId, setSelectedId] = useState('');
   const [companySearch, setCompanySearch] = useState('');
   const [filters, setFilters] = useState({ query: '', verdict: '', sort: 'calculatedAt', direction: 'desc' });
@@ -22,6 +24,7 @@ export default function IpoScoringPage({ api = null }) {
   const [error, setError] = useState('');
   const [inspect, setInspect] = useState(null);
   const writing = useRef(false);
+  useEffect(() => { writing.current = false; setBusy(false); setError(''); setInspect(null); }, [gate]);
   const loading = state.status === 'loading';
   const blocked = state.status === 'blocked';
   const summary = sessionSummary(state.records);
@@ -37,15 +40,18 @@ export default function IpoScoringPage({ api = null }) {
     event.preventDefault();
     if (writing.current || !api || state.status !== 'ready') return;
     if (!selectedId || !state.ipos.some(ipo => String(ipo.ipoId) === selectedId)) { setError('Choose a recorded IPO before scoring.'); return; }
+    const ticket = gate.begin(); if (!ticket) return;
     writing.current = true; setBusy(true); setError('');
     try {
       const result = await api.score(selectedId);
+      if (!gate.current(ticket)) return;
       if (!validScore(result) || String(result.ipoId) !== selectedId) throw new Error('The score response could not be verified. A log may have been saved; do not automatically retry.');
       state.accept(result); setInspect(result);
     } catch (problem) {
-      if ([401, 403].includes(problem.status)) { state.invalidate(); setInspect(null); }
+      if (!gate.current(ticket)) return;
+      if (problem.status === 401) { state.invalidate(); setInspect(null); }
       setError(problem.message || 'Scoring failed. The IPO may not have stored metrics.');
-    } finally { writing.current = false; setBusy(false); }
+    } finally { if (gate.finish(ticket)) { writing.current = false; setBusy(false); } }
   }
   return <div className="sc-page">
     <header className="sc-page-heading"><div><p className="sc-overline">INVESTMENT INTELLIGENCE / IPO SCORING</p><h2>The IPO research desk<span>.</span></h2><p>Explore the issue. Inspect the evidence. Keep the final call yours.</p></div><div className="ipo-actions"><Link className="ipo-button" to={destination('risk-assessment')}>Your risk profile ↗</Link><button className="ipo-button" disabled={loading || blocked || busy} onClick={state.reload}>↻ Reload IPOs</button></div></header>

@@ -1,3 +1,4 @@
+import { recordObject, recordId, optionalText, optionalNumber } from '../../api/recordValidation.js';
 export const IPO_STATUSES = ['OPEN', 'CLOSED', 'UPCOMING', 'ALLOTMENT', 'LISTED'];
 export const numericFields = [
   ['price', 'Issue price (₹)'], ['gmp', 'GMP (₹)'], ['subscriptionQib', 'QIB subscription'],
@@ -70,3 +71,6 @@ export function validateApplication({ ipoId, lotsApplied }) {
   if (!/^\d+$/.test(String(lotsApplied)) || Number(lotsApplied) < 1 || Number(lotsApplied) > 2147483647) errors.lotsApplied = 'Enter a whole number of lots between 1 and 2,147,483,647.';
   return errors;
 }
+
+export const validIpo = ipo => recordObject(ipo) && Number.isSafeInteger(ipo.ipoId) && ipo.ipoId > 0 && typeof ipo.companyName === 'string' && !!ipo.companyName.trim() && ['sector','openingDate','closingDate','allotmentDate','ipoStatus'].every(key => optionalText(ipo[key])) && numericFields.every(([key]) => optionalNumber(ipo[key]));
+export const validApplication = item => recordObject(item) && recordId(item.applicationId) && Number.isSafeInteger(item.ipoId) && item.ipoId > 0 && ['companyName','applicationStatus','allotmentStatus'].every(key => optionalText(item[key])) && ['lotsApplied','lotsAllotted'].every(key => optionalNumber(item[key]));

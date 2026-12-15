@@ -25,7 +25,7 @@ export default function MutualFundForm({ record, enabled, busy, onSubmit, onCanc
   }
   function field([key, name]) {
     const message = errors[key] || serverFields[key];
-    const props = { id: `${id}-${key}`, value: values[key], 'aria-invalid': !!message,
+    const props = { required: required.includes(key), id: `${id}-${key}`, value: values[key], 'aria-invalid': !!message,
       'aria-describedby': message ? `${id}-${key}-error` : undefined, onChange: event => change(key, event.target.value) };
     return <div className="ipo-field" key={key}><label htmlFor={props.id}>{name}{required.includes(key) && <span className="mf-required"> *</span>}</label>
       {key === 'category' ? <select {...props}><option value="">Select category</option>{categories.map(category => <option key={category}>{category}</option>)}</select>

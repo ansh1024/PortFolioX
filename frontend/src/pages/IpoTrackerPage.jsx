@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import useOperationGate from '../hooks/useOperationGate.js';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import LayoutIcon from '../components/layout/LayoutIcon.jsx';
 import IpoDialog from '../components/ipo/IpoDialog.jsx';
@@ -16,6 +17,7 @@ function Empty({ title, children }) {
 // API and trusted role are supplied by a future authentication layer, never inferred here.
 export default function IpoTrackerPage({ api = null, role = null }) {
   const state = useIpoTracker(api);
+  const gate = useOperationGate(api, role);
   const [view, setView] = useState('catalogue');
   const [filters, setFilters] = useState({ query: '', status: '', sort: 'openingDate', direction: 'asc' });
   const [modal, setModal] = useState(null);
@@ -23,6 +25,7 @@ export default function IpoTrackerPage({ api = null, role = null }) {
   const [actionError, setActionError] = useState('');
   const [serverFields, setServerFields] = useState({});
   const [notice, setNotice] = useState(null);
+  useEffect(() => { setModal(null); setBusy(false); setActionError(''); setNotice(null); }, [gate]);
   const blocked = state.status === 'blocked';
   const loading = state.status === 'loading';
   const connected = !!api && !blocked && !loading;
@@ -31,24 +34,25 @@ export default function IpoTrackerPage({ api = null, role = null }) {
   const records = useMemo(() => filterIpos(state.ipos || [], filters), [state.ipos, filters]);
   const open = value => { setActionError(''); setServerFields({}); setModal(value); };
   const authFailure = problem => {
-    if ([401, 403].includes(problem.status)) {
+    if (problem.status === 401) {
       state.invalidate(); setModal(null); setNotice({ error: true, message: problem.message }); return true;
     }
     return false;
   };
   const run = async (operation, message) => {
-    if (!connected || busy) return;
+    if (!connected) return;
+    const ticket = gate.begin(); if (!ticket) return;
     setBusy(true); setActionError(''); setServerFields({});
-    try { await operation(); setModal(null); setNotice({ message }); state.reload(); }
-    catch (problem) { if (!authFailure(problem)) { setActionError(problem.message || 'The change could not be saved.'); setServerFields(problem.fields || {}); } }
-    finally { setBusy(false); }
+    try { await operation(); if (!gate.current(ticket)) return; setModal(null); setNotice({ message }); state.reload(); }
+    catch (problem) { if (!gate.current(ticket)) return; if (!authFailure(problem)) { setActionError(problem.message || 'The change could not be saved.'); setServerFields(problem.fields || {}); } }
+    finally { if (gate.finish(ticket)) setBusy(false); }
   };
   const unavailable = loading ? 'Loading records…' : blocked ? 'Account not connected' : 'Records unavailable';
   return <div className="ipo-page">
-    <header className="ipo-intro"><div><p className="ipo-eyebrow">OPPORTUNITIES & APPLICATIONS</p><h2>IPO Tracker<span>.</span></h2><p>Explore the issue. Keep track of your application.</p></div><div className="ipo-actions"><button className="ipo-button" onClick={state.reload} disabled={loading || blocked}>↻ Refresh</button>{(isAdmin || !api) && <button className="ipo-button ipo-button--primary" onClick={() => open({ type: 'master' })} disabled={loading}>{connected && isAdmin ? '+ Add IPO' : 'Preview IPO form'}</button>}</div></header>
+    <header className="ipo-intro"><div><p className="ipo-eyebrow">OPPORTUNITIES & APPLICATIONS</p><h2>IPO Tracker<span>.</span></h2><p>Explore the issue. Keep track of your application.</p></div><div className="ipo-actions"><button className="ipo-button" onClick={state.reload} disabled={loading || blocked || busy}>↻ Refresh</button>{(isAdmin || !api) && <button className="ipo-button ipo-button--primary" onClick={() => open({ type: 'master' })} disabled={loading}>{connected && isAdmin ? '+ Add IPO' : 'Preview IPO form'}</button>}</div></header>
     {blocked && <div className="ipo-notice" role="status"><LayoutIcon name="profile" size={18} /><p>Account connection is pending. IPO records require authentication; no live records are shown.</p><Link to="/login">Sign-in preview ↗</Link></div>}
     {notice && <div className={notice.error ? 'ipo-error' : 'ipo-success'} role={notice.error ? 'alert' : 'status'}>{notice.message}<button className="ipo-icon-button" aria-label="Dismiss notification" onClick={() => setNotice(null)}><LayoutIcon name="close" size={16} /></button></div>}
-    {state.status === 'error' && <div className="ipo-error" role="alert"><p>We couldn’t load the Tracker. Check the connection and try again.</p><button className="ipo-button" onClick={state.reload}>Retry</button></div>}
+    {state.status === 'error' && <div className="ipo-error" role="alert"><p>{Object.values(state.errors).filter(Boolean).join(' ') || 'We couldn’t load the Tracker. Check the connection and try again.'}</p><button className="ipo-button" onClick={state.reload}>Retry</button></div>}
     {state.status !== 'error' && Object.keys(state.errors).length > 0 && <div className="ipo-error" role="alert"><p>{Object.entries(state.errors).map(([key, value]) => `${key === 'ipos' ? 'IPO catalogue' : 'Applications'}: ${value}`).join(' ')}</p><button className="ipo-button" onClick={state.reload}>Retry failed records</button></div>}
 
     <section className="ipo-summary" aria-label="IPO summary">{[['Total IPOs', summary.total, 'Recorded issues'], ['Currently open', summary.open, 'OPEN status & current issue dates'], ['Upcoming', summary.upcoming, 'UPCOMING status & future open date'], ['My applications', summary.applications, 'Your application records']].map(([title, value, note]) => <article key={title}><h3>{title}</h3><strong>{number(value)}</strong><p>{value === null ? unavailable : note}</p></article>)}</section>

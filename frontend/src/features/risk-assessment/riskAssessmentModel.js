@@ -38,7 +38,7 @@ export function sortProfiles(profiles) {
   });
 }
 export const recordDate = value => validTimestamp(value) ? dateLabel(value.slice(0, 10)) : 'Date not recorded';
-export const validRiskScore = value => value !== null && value !== undefined && String(value).trim() !== '' && Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= 100;
+export const validRiskScore = value => (typeof value === 'number' || typeof value === 'string') && String(value).trim() !== '' && Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= 100;
 export function validProfile(profile) {
-  return profile && typeof profile === 'object' && !Array.isArray(profile) && typeof profile.riskProfileId === 'string' && validRiskScore(profile.riskScore) && riskCategories.includes(profile.riskCategory);
+  return profile && typeof profile === 'object' && !Array.isArray(profile) && typeof profile.riskProfileId === 'string' && !!profile.riskProfileId.trim() && validRiskScore(profile.riskScore) && riskCategories.includes(profile.riskCategory);
 }

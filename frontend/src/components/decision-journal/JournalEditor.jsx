@@ -1,3 +1,4 @@
+import useOperationGate from '../../hooks/useOperationGate.js';
 import { useEffect, useRef, useState } from 'react';
 import IpoDialog from '../ipo/IpoDialog.jsx';
 import { existingJournal, journalPayload, validJournal } from '../../features/decision-journal/decisionJournalModel.js';
@@ -5,6 +6,7 @@ import { dateLabel, money } from '../../features/ipo/ipoModel.js';
 import { recordDate } from '../../features/risk-assessment/riskAssessmentModel.js';
 const prompts = ['Why am I interested in this IPO?', 'What are the potential risks?', 'What factors influenced my decision?', 'What is my intended investment strategy?', 'What would make me reconsider my decision?'];
 export default function JournalEditor({ entry, entries, ipos, api, onSaved, onExpired, onClose }) {
+  const gate = useOperationGate(api, entry?.ipoId);
   const [record,setRecord] = useState(null), [ipoId,setIpoId] = useState(entry ? String(entry.ipoId) : '');
   const [content,setContent] = useState(''), [original,setOriginal] = useState('');
   const [loading,setLoading] = useState(!!entry), [busy,setBusy] = useState(false), [error,setError] = useState(''), [conflict,setConflict] = useState(false), [discard,setDiscard] = useState(false);
@@ -20,7 +22,7 @@ export default function JournalEditor({ entry, entries, ipos, api, onSaved, onEx
       if(c.signal.aborted) return;
       if(!validJournal(r) || String(r.ipoId)!==String(entry?.ipoId || ipoId)) throw new Error('The journal response could not be verified.');
       setRecord(r);setContent(r.content || '');setOriginal(r.content || '');setConflict(false);
-    }).catch(e=>{ if(c.signal.aborted)return; if([401,403].includes(e.status))onExpired();else setError(e.message || 'Could not open this entry.'); }).finally(()=>{if(!c.signal.aborted)setLoading(false);});
+    }).catch(e=>{ if(c.signal.aborted)return; if(e.status===401)onExpired();else setError(e.message || 'Could not open this entry.'); }).finally(()=>{if(!c.signal.aborted)setLoading(false);});
     return ()=>c.abort();
   },[entry,api,readRevision]);
   function close(){if(content!==original){setDiscard(true);return;}onClose();}
@@ -29,14 +31,14 @@ export default function JournalEditor({ entry, entries, ipos, api, onSaved, onEx
     try{journalPayload(content);}catch(e){setError(e.message);return;}
     if(!ipoId || (!record && !ipo)){setError('Select an IPO from the recorded catalogue.');return;}
     if(duplicate){setConflict(true);setError('This IPO already has an entry. Open it to edit instead.');return;}
-    writing.current=true;setBusy(true);setError('');
+    const ticket=gate.begin();if(!ticket)return;writing.current=true;setBusy(true);setError('');
     try{
       const r=await api[record?'update':'create'](ipoId,content);
-      if(!alive.current)return;
+      if(!alive.current || !gate.current(ticket))return;
       if(!validJournal(r) || String(r.ipoId)!==ipoId)throw new Error('The save response could not be verified. An entry may have been saved; refresh before retrying.');
       onSaved(record?'Decision updated.':'Decision recorded.');
-    }catch(e){if(!alive.current)return;if([401,403].includes(e.status)){onExpired();return;}setConflict(e.status===409);setError(e.status===409?'An entry already exists for this IPO. Open the saved entry instead.':e.message || 'The entry could not be saved.');}
-    finally{writing.current=false;if(alive.current)setBusy(false);}
+    }catch(e){if(!alive.current || !gate.current(ticket))return;if(e.status===401){onExpired();return;}setConflict(e.status===409);setError(e.status===409?'An entry already exists for this IPO. Open the saved entry instead.':e.message || 'The entry could not be saved.');}
+    finally{if(gate.finish(ticket)){writing.current=false;if(alive.current)setBusy(false);}}
   }
   return <IpoDialog title={entry || record?'Your decision, in full':'A new perspective'} variant="drawer" busy={busy} onClose={close}><div className="dj-editor">
     {discard && <div className="dj-message" role="alert"><p>Discard your unsaved changes?</p><button className="ipo-button" onClick={()=>setDiscard(false)}>Keep writing</button><button className="ipo-button" onClick={onClose}>Discard changes</button></div>}

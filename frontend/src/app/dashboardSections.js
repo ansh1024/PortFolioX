@@ -7,7 +7,7 @@ export const dashboardSections = [
   { path: 'risk-assessment', label: 'Risk Assessment', icon: 'risk', heading: 'Find your own perspective.', description: 'Complete eight questions and review returned risk profiles.' },
   { path: 'ipo-scoring', label: 'IPO Scoring', icon: 'ipo', heading: 'Look beyond the headline.', description: 'Review backend IPO scoring and returned factor breakdowns.' },
   { path: 'decision-journal', label: 'Decision Journal', icon: 'journal', heading: 'Keep the reasoning close.', description: 'A dedicated space for the thinking behind your decisions. Record and revisit the reasoning behind your IPO decisions.' },
-  { path: 'profile', label: 'Profile', icon: 'profile', heading: 'Profile & preferences.', description: 'Your account information and investment perspective.' },
+  { path: 'profile', label: 'Profile', icon: 'profile', showInNavigation: false, heading: 'Profile & preferences.', description: 'Your account information and investment perspective.' },
 ];
 
 export function sectionUrl(section) {

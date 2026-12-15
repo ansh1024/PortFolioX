@@ -1,3 +1,6 @@
+import { validFund } from './mutualFundModel.js';
+import { validHolding } from '../sip-holdings/sipHoldingModel.js';
+import { uniqueRecords } from '../../api/recordValidation.js';
 import { requestJson, ApiError } from '../../api/client.js';
 export function createMutualFundApi(options={}) {
  const request=options.request||((path,init)=>requestJson(path,{...options,...init}));
@@ -6,8 +9,8 @@ export function createMutualFundApi(options={}) {
 }
 export async function loadFunds(api,signal) {
  if(!api)return {status:'blocked',funds:null};
- try {const funds=await api.list(signal);if(!Array.isArray(funds) || !funds.every(f => f && typeof f === 'object' && typeof f.fundId === 'string' && !!f.fundId && (f.fundName == null || typeof f.fundName === 'string')))throw new ApiError('Unexpected fund response.');return {status:'ready',funds};}
- catch(error){if(error.name==='AbortError')throw error;return {status:[401,403].includes(error.status)?'blocked':'error',funds:null,error:error.message||'Could not load funds.'};}
+ try {const funds=await api.list(signal);if(!uniqueRecords(funds, validFund, 'fundId'))throw new ApiError('Unexpected fund response.');return {status:'ready',funds};}
+ catch(error){if(error.name==='AbortError')throw error;return {status:error.status===401?'blocked':'error',funds:null,error:error.message||'Could not load funds.'};}
 }
 
 // SIP adapter is supplied separately; neither module's endpoint or hook is duplicated.
@@ -21,11 +24,11 @@ export async function loadFundWorkspace(api, sipApi, signal) {
     if (result.status === 'rejected' && result.reason?.name === 'AbortError') throw result.reason;
   }
   if ((catalogue.status === 'fulfilled' && catalogue.value.status === 'blocked')
-    || (holdings.status === 'rejected' && [401, 403].includes(holdings.reason?.status))) {
+    || (holdings.status === 'rejected' && holdings.reason?.status === 401)) {
     return { status: 'blocked', funds: null, sips: null, sipStatus: 'unconnected' };
   }
   const state = catalogue.status === 'fulfilled' ? catalogue.value : { status: 'error', funds: null, error: 'Could not load the catalogue.' };
-  const sips = holdings.status === 'fulfilled' && Array.isArray(holdings.value) && holdings.value.every(h => h && typeof h.holdingId === 'string' && typeof h.mutualFundId === 'string') ? holdings.value : null;
+  const sips = holdings.status === 'fulfilled' && uniqueRecords(holdings.value, validHolding, 'holdingId') ? holdings.value : null;
   return { ...state, sips, sipStatus: !sipApi ? 'unconnected' : sips ? 'ready' : 'error',
     fetchedAt: state.status === 'ready' ? new Date().toISOString() : null };
 }

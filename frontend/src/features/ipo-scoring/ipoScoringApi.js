@@ -14,6 +14,6 @@ export async function loadScoringIpos(api, signal) {
     return { status: 'ready', ipos };
   } catch (error) {
     if (error.name === 'AbortError') throw error;
-    return { status: [401, 403].includes(error.status) ? 'blocked' : 'error', ipos: null, error: error.message || 'Could not load the IPO catalogue.' };
+    return { status: error.status === 401 ? 'blocked' : 'error', ipos: null, error: error.message || 'Could not load the IPO catalogue.' };
   }
 }

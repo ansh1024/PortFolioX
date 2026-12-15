@@ -1,3 +1,4 @@
+import { recordObject, recordId, optionalText, optionalNumber } from '../../api/recordValidation.js';
 import {validDate} from '../ipo/ipoModel.js';
 export {money,number,dateLabel} from '../ipo/ipoModel.js';
 export const frequencies=['MONTHLY','QUARTERLY','HALF_YEARLY','YEARLY','LUMPSUM'];
@@ -10,3 +11,5 @@ export const payload=v=>Object.fromEntries(keys.map(k=>[k,k==='sipAmount'?Number
 export function total(records,key){if(!records)return null;if(records.some(r=>!validNumber(r[key])))return null;const sum=records.reduce((s,r)=>s+Number(r[key]),0);return Number.isFinite(sum)?sum:null;}
 export function summary(holdings){return {count:holdings?.length??null,invested:total(holdings,'investedAmount'),monthly:total(holdings?.filter(h=>h.frequency==='MONTHLY'),'sipAmount')};}
 export function selectHoldings(holdings,{query='',frequency='',sort='startDate',direction='desc'}={}){return holdings.filter(h=>(h.mutualFundName||'').toLowerCase().includes(query.trim().toLowerCase())&&(!frequency||h.frequency===frequency)).sort((a,b)=>{if(a[sort]==null||a[sort]==='')return b[sort]==null?0:1;if(b[sort]==null||b[sort]==='')return -1;return (['sipAmount','investedAmount'].includes(sort)?Number(a[sort])-Number(b[sort]):String(a[sort]).localeCompare(String(b[sort])))*(direction==='asc'?1:-1);});}
+
+export const validHolding = holding => recordObject(holding) && recordId(holding.holdingId) && recordId(holding.mutualFundId) && ['mutualFundName','frequency','startDate'].every(key => optionalText(holding[key])) && ['units','investedAmount','sipAmount'].every(key => optionalNumber(holding[key]));

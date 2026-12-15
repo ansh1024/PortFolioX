@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import useOperationGate from '../hooks/useOperationGate.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import LayoutIcon from '../components/layout/LayoutIcon.jsx';
 import MutualFundDialog from '../components/mutual-funds/MutualFundDialog.jsx';
@@ -16,6 +17,7 @@ const PAGE_SIZE = 10;
 
 export default function MutualFundsPage({ api = null, role = null, sipApi = null }) {
   const state = useMutualFunds(api, sipApi);
+  const gate = useOperationGate(api, role);
   const [filters, setFilters] = useState(defaultFilters);
   const [page, setPage] = useState(1);
   const [view, setView] = useState('table');
@@ -28,6 +30,7 @@ export default function MutualFundsPage({ api = null, role = null, sipApi = null
   const [notice, setNotice] = useState(null);
   const writing = useRef(false);
   const formContainer = useRef(null);
+  useEffect(() => { writing.current = false; setBusy(false); setModal(null); setDirty(false); setDiscard(false); setError(''); setNotice(null); }, [gate]);
   const funds = state.funds;
   const loading = state.status === 'loading';
   const blocked = state.status === 'blocked';
@@ -57,15 +60,17 @@ export default function MutualFundsPage({ api = null, role = null, sipApi = null
     setNotice({ kind: 'error', message: problem.message || 'Account connection is required.' });
   }
   async function save(operation, message) {
-    if (!enabled || writing.current) return;
+    if (!enabled) return;
+    const ticket = gate.begin(); if (!ticket) return;
     writing.current = true;
     setBusy(true); setError(''); setServerFields({});
     try {
-      await operation(); setModal(null); setDirty(false); setNotice({ kind: 'success', message }); state.reload();
+      await operation(); if (!gate.current(ticket)) return; setModal(null); setDirty(false); setNotice({ kind: 'success', message }); state.reload();
     } catch (problem) {
-      if ([401, 403].includes(problem.status)) denied(problem);
+      if (!gate.current(ticket)) return;
+      if (problem.status === 401) denied(problem);
       else { setError(problem.message || 'Could not save the change.'); setServerFields(problem.fields || {}); }
-    } finally { writing.current = false; setBusy(false); }
+    } finally { if (gate.finish(ticket)) { writing.current = false; setBusy(false); } }
   }
   function submitFund(body) {
     if (!modal.record && funds?.some(fund => fund.fundId === body.fundId)) {
@@ -77,7 +82,7 @@ export default function MutualFundsPage({ api = null, role = null, sipApi = null
   return <div className="mf-page">
     <header className="mf-heading">
       <div><p className="mf-overline">RESEARCH / FUND CATALOGUE</p><h2>Mutual funds<span>.</span></h2><p>The scheme, the source, the detail. A clearer place to research.</p></div>
-      <div className="mf-header-actions"><div className="mf-sync"><i data-ready={state.status === 'ready'} /><span>{loading ? 'Loading catalogue' : blocked ? 'Account not connected' : state.status === 'error' ? 'Connection unavailable' : <span>Loaded <time dateTime={state.fetchedAt}>{new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit' }).format(new Date(state.fetchedAt))}</time></span>}</span></div><div className="ipo-actions"><button className="ipo-button" disabled={loading || blocked} onClick={state.reload}>↻ Refresh</button>{(admin || !api) && <button className="ipo-button ipo-button--primary" onClick={() => open({ type: 'form' })}>＋ {enabled ? 'Add mutual fund' : 'Preview fund form'}</button>}</div></div>
+      <div className="mf-header-actions"><div className="mf-sync"><i data-ready={state.status === 'ready'} /><span>{loading ? 'Loading catalogue' : blocked ? 'Account not connected' : state.status === 'error' ? 'Connection unavailable' : <span>Loaded <time dateTime={state.fetchedAt}>{new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit' }).format(new Date(state.fetchedAt))}</time></span>}</span></div><div className="ipo-actions"><button className="ipo-button" disabled={loading || blocked || busy} onClick={state.reload}>↻ Refresh</button>{(admin || !api) && <button className="ipo-button ipo-button--primary" onClick={() => open({ type: 'form' })}>＋ {enabled ? 'Add mutual fund' : 'Preview fund form'}</button>}</div></div>
     </header>
     {blocked && <div className="mf-account-note" role="status"><LayoutIcon name="profile" size={18} /><p>Your research workspace is ready. Connect your account to load the private fund catalogue.</p><Link to="/login">Sign-in preview ↗</Link></div>}
     {notice && <div className={`mf-alert mf-alert--${notice.kind}`} role={notice.kind === 'error' ? 'alert' : 'status'}><p>{notice.message}</p><button aria-label="Dismiss notification" onClick={() => setNotice(null)}>×</button></div>}

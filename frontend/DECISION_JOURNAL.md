@@ -20,7 +20,7 @@ Writes submit only {content: trimmedString}. IDs in journal paths are IPO master
 
 Actual loaded journal records drive counts, distinct IPOs and latest activity. Search covers company and note content; ordering supports latest/oldest update and company A–Z. Legacy null content displays safely, but blank new/edited content is rejected to match the current service. Original calendar dates are preserved because backend LocalDateTime has no timezone.
 
-The editor offers only recorded IPOs. Known existing entries disable creation and offer Open existing entry. Unexpected 409 conflicts preserve the draft and offer GET of the existing entry. Reads abort on close/unmount, duplicate writes are guarded synchronously, late mutation responses are ignored after unmount, and 401/403 clears private workspace data. Cancel/backdrop/Escape ask before discarding changed text. Successful writes close the editor and refetch the workspace; partial catalogue failure retains readable journal data while disabling creation. API failures preserve unsaved content.
+The editor offers only recorded IPOs. Known existing entries disable creation and offer Open existing entry. Unexpected 409 conflicts preserve the draft and offer GET of the existing entry. Reads abort on close/unmount, duplicate writes are guarded synchronously, late mutation responses are ignored after unmount, and 401 clears private workspace data. A 403 preserves the draft and reports permission denied. Cancel/backdrop/Escape ask before discarding changed text. Successful writes close the editor and refetch the workspace; partial catalogue failure retains readable journal data while disabling creation. API failures preserve unsaved content.
 
 ## Integration blocker and backend limitations
 

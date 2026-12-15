@@ -20,11 +20,11 @@ Additive polish.css consumes existing palette/theme tokens and introduces a smal
 
 ## Verification
 
-72 frontend tests pass; production build passes. Regression tests cover malformed fund/SIP records, profile identity and API contracts, partial risk failures, empty/unconnected/unauthorized states, initials and safeguarded categories.
+The initial profile pass had 72 passing frontend tests. The comprehensive follow-up is documented in FRONTEND_AUDIT.md, including current test/build results. Regression tests cover malformed fund/SIP records, profile identity and API contracts, partial risk failures, empty/unconnected/unauthorized states, initials and safeguarded categories.
 
 Browser checks: all ten main routes at 1440/1280/768/375 (40 checks) show no document horizontal overflow. Profile also checked at 320. Dark/light checks on login and all dashboard pages. Six populated investment fixtures checked at laptop/mobile (12 checks); console clean. Profile fixture covers populated/empty risk/loading/error/unauthenticated states and local logout. Questionnaire required answer behaviour and SIP form were checked. These are UI/fixture checks, not live authenticated API verification or an exhaustive accessibility certification. Existing preview entry points load the shared polish stylesheet to match production styling.
 
-No backend builds/tests, database actions, dependency installs, staging, commits or pushes. Backend files are hash-compared before/after. No source data from real accounts was requested. Remaining work is Phase 2 login/identity/route protection, then feature adapter wiring and live authenticated validation. Broader 403/mutation hardening from the previous audit is not silently included in this visual task.
+No backend builds/tests, database actions, dependency installs, staging, commits or pushes. Backend files are hash-compared before/after. No source data from real accounts was requested. Remaining work is Phase 2 login/identity/route protection, then feature adapter wiring and live authenticated validation. The subsequent comprehensive audit explicitly includes 403/mutation hardening; see FRONTEND_AUDIT.md for that separate scope and exact files.
 
 ## Exact staging scope
 
@@ -59,3 +59,7 @@ Modified files (review only this task's hunks where unrelated edits already exis
 - frontend/tests/journal-preview.jsx
 
 Do not stage unrelated backend, landing/SIP source edits or other pre-existing changes. Nothing has been staged.
+
+## Comprehensive refinement follow-up
+
+The existing scale now uses 14px body text, 13px controls and 12px captions, aligned 44px controls, 16px panels, 24px section rhythm and semantic positive/negative financial colours. Journal decoration and card movement are restrained. Original landing/login animation and questionnaire definitions are retained. All module refinements, confirmed bug fixes and verification limits are recorded in FRONTEND_AUDIT.md.

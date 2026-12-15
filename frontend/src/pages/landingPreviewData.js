@@ -6,8 +6,8 @@ export const previewModules = [
 ];
 
 export const questions = [
-  { question: 'What can I keep track of with PortfolioX?', answer: 'PortfolioX brings together IPOs, IPO applications, mutual funds, SIP holdings, risk assessments and your decision journal. The landing page introduces those modules; their frontend screens will be built separately.' },
+  { question: 'What can I keep track of with PortfolioX?', answer: 'PortfolioX brings together IPOs, IPO applications, mutual funds, SIP holdings, risk assessments and your decision journal. Explore their frontend workspaces from the dashboard. Account connection is still pending.' },
   { question: 'Are the numbers in this preview live?', answer: 'No. The hero cards are clearly labelled illustrative examples. This page is not connected to an account or a live market feed, and none of the sample values represents your investments.' },
   { question: 'Does PortfolioX invest on my behalf?', answer: 'No. It is a tracking and decision-support project. You stay in charge of your decisions; this page does not place orders, move money or make investment promises.' },
-  { question: 'Can I sign in or create an account yet?', answer: 'This first frontend step is the landing-page design. Login, registration and real backend integration will be added in the authentication step. The existing Spring Boot backend remains unchanged.' },
+  { question: 'Can I sign in or create an account yet?', answer: 'You can explore the sign-in screen, but authentication is not connected yet. Registration is coming in a later step. No account can be created or signed into from this preview.' },
 ];

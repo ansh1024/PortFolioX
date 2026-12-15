@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { previewModules, questions } from './landingPreviewData.js';
 
 // Reveal once when a group enters the viewport; native scrolling stays in control.
@@ -59,7 +60,7 @@ function Star({ className = '' }) {
   return <svg className={`star ${className}`} viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0c4 35 15 46 50 50-35 4-46 15-50 50C46 65 35 54 0 50 35 46 46 35 50 0Z" fill="currentColor" /></svg>;
 }
 
-function HeroArtwork({ paused, onToggle }) {
+function HeroArtwork() {
   const cards = useRef(null);
   const frame = useRef(null);
   function resetTilt() {
@@ -68,7 +69,7 @@ function HeroArtwork({ paused, onToggle }) {
     cards.current?.style.removeProperty('--tilt-y');
   }
   function onPointerMove(event) {
-    if (paused || event.pointerType !== 'mouse' || !window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+    if (event.pointerType !== 'mouse' || !window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
     const y = Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1));
@@ -78,11 +79,8 @@ function HeroArtwork({ paused, onToggle }) {
       cards.current?.style.setProperty('--tilt-y', `${x * 4}deg`);
     });
   }
-  useEffect(() => {
-    if (paused) resetTilt();
-    return () => cancelAnimationFrame(frame.current);
-  }, [paused]);
-  return <div data-reveal="artwork" data-paused={paused} className="hero-art" onPointerMove={onPointerMove} onPointerLeave={resetTilt} aria-label="Illustrative product cards, not live portfolio data">
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  return <div data-reveal="artwork" className="hero-art" onPointerMove={onPointerMove} onPointerLeave={resetTilt} aria-label="Illustrative product cards, not live portfolio data">
     <div className="hero-art__aside">
       <div className="aside-label"><span className="status-dot" /> YOUR NEXT CHAPTER</div>
       <div className="round-seal"><Icon name="spark" size={19} /><span>LESS NOISE.<br />MORE CLARITY.</span></div>
@@ -112,7 +110,7 @@ function HeroArtwork({ paused, onToggle }) {
       </div>
       <div className="sticky-note" aria-hidden="true"><Icon name="spark" size={25} /><span>BIG PICTURE.<br />SMALL DETAILS.<br />ALL YOURS.</span><span className="sticky-note__fold" /></div>
       <Star className="art-star art-star--large" /><Star className="art-star art-star--small" />
-      <div className="art-bottomline"><span>IPOs. SIPs. A point of view.</span><button className="motion-toggle" onClick={onToggle} aria-label={paused ? 'Play card animation' : 'Pause card animation'} aria-pressed={paused}><span aria-hidden="true">{paused ? '▷' : 'Ⅱ'}</span><span>{paused ? 'Play' : 'Pause'}</span></button></div>
+      <div className="art-bottomline"><span>IPOs. SIPs. A point of view.</span></div>
     </div>
   </div>;
 }
@@ -146,7 +144,7 @@ function ProductPreview() {
         <div className="module-sheet"><div className="module-sheet__top"><span className="mini-brand">p<span>✳</span></span><span>{module.sheetLabel}</span></div><h3>{module.sheetTitle}</h3><div className="module-sheet__rows">{module.rows.map((row, index) => <div key={row}><span className="row-symbol"><Icon name={index === 2 ? 'check' : module.symbol} size={15} /></span><span>{row}</span><span className="row-dot" /></div>)}</div><div className="module-sheet__note"><span className="status-dot" />{module.note}</div></div>
         <div className="module-badge" aria-hidden="true"><Icon name="northeast" size={30} /></div>
       </div>
-      <div className="module-copy"><span className="module-copy__tag">{module.tag}</span><h3>{module.title.split('\n').map((line, index) => <span key={line}>{index > 0 && <br />}{line}</span>)}</h3><p>{module.description}</p><span className="module-copy__note"><span className="status-dot" /> A look at what’s coming. No live account data.</span></div>
+      <div className="module-copy"><span className="module-copy__tag">{module.tag}</span><h3>{module.title.split('\n').map((line, index) => <span key={line}>{index > 0 && <br />}{line}</span>)}</h3><p>{module.description}</p><span className="module-copy__note"><span className="status-dot" /> Illustrative module preview. No live account data.</span></div>
     </div>
     <div data-reveal="rise" className="product-bottom"><div><span className="outline-pill">A little more considered</span><h3>Know the why.<br />Not just the number.</h3></div><p>Bring the details and your own reasoning together. Because the most useful perspective is one you understand.</p><div className="product-bottom__note" aria-hidden="true"><span>FOR YOUR<br />NEXT CHAPTER.</span><Icon name="spark" size={28} /></div></div>
   </section>;
@@ -169,8 +167,8 @@ function GettingStartedDialog({ open, onClose }) {
   useEffect(() => { if (open && !dialog.current.open) dialog.current.showModal(); if (!open && dialog.current.open) dialog.current.close(); }, [open]);
   return <dialog ref={dialog} className="start-dialog" onClose={onClose} onClick={event => { if (event.target === event.currentTarget) onClose(); }} aria-labelledby="start-title" aria-describedby="start-description">
     <button className="icon-button dialog-close" onClick={onClose} aria-label="Close getting started dialog"><Icon name="close" /></button>
-    <span className="dialog-symbol"><Icon name="spark" size={32} /></span><p className="small-caption">THE FIRST CHAPTER</p><h2 id="start-title">A new perspective<br />is taking shape.</h2><p id="start-description">You’re exploring the PortfolioX landing-page preview. Sign in, registration and live portfolio screens are the next development steps.</p>
-    <div className="dialog-note"><Icon name="check" size={18} /><span>No account details are collected on this page.</span></div><button className="button button--dark" onClick={onClose}>Keep exploring <Icon name="arrow" size={18} /></button>
+    <span className="dialog-symbol"><Icon name="spark" size={32} /></span><p className="small-caption">THE FIRST CHAPTER</p><h2 id="start-title">A new perspective<br />is taking shape.</h2><p id="start-description">You’re exploring the PortfolioX landing-page preview. You can preview the sign-in screen. Account registration and live portfolio access are coming in later steps.</p>
+    <div className="dialog-note"><Icon name="check" size={18} /><span>No account details are collected on this page.</span></div><Link className="button button--lime" to="/dashboard" onClick={onClose}>Explore the workspace <Icon name="arrow" size={18} /></Link><button className="button button--dark" onClick={onClose}>Keep exploring <Icon name="arrow" size={18} /></button>
   </dialog>;
 }
 
@@ -179,7 +177,6 @@ export default function LandingPage() {
   useScrollReveal(pageRef);
   const [menuOpen, setMenuOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [compact, setCompact] = useState(false);
   useEffect(() => {
     let frame;
@@ -197,11 +194,11 @@ export default function LandingPage() {
   function openStart() { setMenuOpen(false); setDialogOpen(true); }
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
-    <header className="site-header" data-compact={compact} id="home"><div className="site-header__inner"><Brand onClick={() => setMenuOpen(false)} /><nav className="desktop-nav" aria-label="Main navigation">{navigation.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</nav><div className="nav-actions"><button className="text-button sign-in" onClick={openStart}>Sign in <Icon name="northeast" size={14} /></button><button className="button button--lime nav-start" onClick={openStart}>Get started <Icon name="arrow" size={17} /></button><button className="icon-button menu-toggle" aria-expanded={menuOpen} aria-controls="mobile-menu" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setMenuOpen(!menuOpen)}><Icon name={menuOpen ? 'close' : 'menu'} /></button></div></div>
-      {menuOpen && <nav className="mobile-nav" id="mobile-menu" aria-label="Mobile navigation">{navigation.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}<Icon name="arrow" size={17} /></a>)}<button className="text-button" onClick={openStart}>Sign in <Icon name="northeast" size={16} /></button></nav>}
+    <header className="site-header" data-compact={compact} id="home"><div className="site-header__inner"><Brand onClick={() => setMenuOpen(false)} /><nav className="desktop-nav" aria-label="Main navigation">{navigation.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</nav><div className="nav-actions"><Link className="text-button sign-in" to="/login">Sign in <Icon name="northeast" size={14} /></Link><button className="button button--lime nav-start" onClick={openStart}>Get started <Icon name="arrow" size={17} /></button><button className="icon-button menu-toggle" aria-expanded={menuOpen} aria-controls="mobile-menu" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setMenuOpen(!menuOpen)} onKeyDown={event => { if (event.key === 'Escape') setMenuOpen(false); }}><Icon name={menuOpen ? 'close' : 'menu'} /></button></div></div>
+      {menuOpen && <nav className="mobile-nav" id="mobile-menu" aria-label="Mobile navigation" onKeyDown={event => { if (event.key === 'Escape') { setMenuOpen(false); document.querySelector('.menu-toggle')?.focus(); } }}>{navigation.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}<Icon name="arrow" size={17} /></a>)}<Link className="text-button" to="/login" onClick={() => setMenuOpen(false)}>Sign in <Icon name="northeast" size={16} /></Link></nav>}
     </header>
     <main id="main" ref={pageRef}>
-      <section className="hero page-width" aria-labelledby="hero-title"><div data-reveal="rise" className="hero__heading"><h1 id="hero-title"><span className="headline-line"><span>Good investments</span></span><span className="headline-line"><span>start with clarity<span className="hero__asterisk" aria-hidden="true">✳</span></span></span></h1><p>Your IPOs, SIPs and decisions.<br className="mobile-break" /> Finally, in one place.</p></div><HeroArtwork paused={paused} onToggle={() => setPaused(!paused)} />
+      <section className="hero page-width" aria-labelledby="hero-title"><div data-reveal="rise" className="hero__heading"><h1 id="hero-title"><span className="headline-line"><span>Good investments</span></span><span className="headline-line"><span>start with clarity<span className="hero__asterisk" aria-hidden="true">✳</span></span></span></h1><p>Track IPO applications, research mutual funds and record SIP holdings.<br className="mobile-break" /> Understand risk. Keep the reasoning behind every decision.</p></div><HeroArtwork />
         <div data-reveal="rise" className="module-rail" aria-label="PortfolioX modules"><span><Icon name="northeast" />IPOs</span><span><Icon name="layers" />Mutual funds</span><span><Icon name="rise" />SIP holdings</span><span><Icon name="spark" />Risk profile</span><span><Icon name="journal" />Decision journal</span></div>
       </section>
       <div className="page-width"><ProductPreview /></div>
@@ -210,11 +207,11 @@ export default function LandingPage() {
         <div data-reveal="rise" className="principle principle--featured"><span className="principle__icon"><Icon name="spark" size={26} /></span><h3>Context comes first.</h3><p>Look beyond a score. See its contributing factors and make room for your own judgement.</p></div>
         <div data-reveal="rise" className="principle"><span className="principle__icon"><Icon name="journal" size={26} /></span><h3>Your point of view.</h3><p>Keep a record of what you considered and why. Your decision journal is a place for your perspective.</p></div>
       </div></section>
-      <section className="workflow-section page-width" id="how-it-works" aria-labelledby="workflow-title"><div data-reveal="rise" className="workflow-copy"><span className="outline-pill">From the first step</span><h2 id="workflow-title">A place for<br />your next chapter.</h2><p>Start with what you own.<br />Make space for what comes next.</p><a className="text-link" href="#preview">Take a closer look <Icon name="northeast" size={18} /></a></div><ol className="workflow-list"><li data-reveal="rise"><span>01</span><div><h3>Bring it together.</h3><p>Keep your IPO applications and SIP holdings connected to the details that matter.</p></div></li><li data-reveal="rise"><span>02</span><div><h3>Find your perspective.</h3><p>Explore IPO scoring factors and the risk assessment returned by the backend.</p></div></li><li data-reveal="rise"><span>03</span><div><h3>Remember your reasoning.</h3><p>Give your future self some context with a note in your decision journal.</p></div></li></ol></section>
+      <section className="workflow-section page-width" id="how-it-works" aria-labelledby="workflow-title"><div data-reveal="rise" className="workflow-copy"><span className="outline-pill">From the first step</span><h2 id="workflow-title">A place for<br />your next chapter.</h2><p>Start with what you own.<br />Make space for what comes next.</p><a className="text-link" href="#preview">Take a closer look <Icon name="northeast" size={18} /></a></div><ol className="workflow-list"><li data-reveal="rise"><span>01</span><div><h3>Bring it together.</h3><p>Keep your IPO applications and SIP holdings connected to the details that matter.</p></div></li><li data-reveal="rise"><span>02</span><div><h3>Find your perspective.</h3><p>Explore IPO scoring factors and understand your capacity for investment risk.</p></div></li><li data-reveal="rise"><span>03</span><div><h3>Remember your reasoning.</h3><p>Give your future self some context with a note in your decision journal.</p></div></li></ol></section>
       <section className="faq-section page-width" id="questions" aria-labelledby="faq-title"><div><span className="small-caption">A FEW THINGS TO KNOW</span><h2 id="faq-title">Glad you asked<span className="accent-period">.</span></h2><p>A little clarity before you explore.</p></div><div className="faq-list">{questions.map((item, index) => <FaqItem key={item.question} item={item} index={index} />)}</div></section>
       <section data-reveal="rise" className="closing-section page-width" aria-labelledby="closing-title"><div className="closing-back" aria-hidden="true"><span>YOUR NEXT MOVE STARTS WITH A LITTLE PERSPECTIVE.</span><Icon name="northeast" size={28} /></div><div className="closing-ticket grid-surface"><Star className="closing-star" /><span className="outline-pill">This is just the beginning.</span><h2 id="closing-title">Make your next move<br />a considered one.</h2><div className="closing-actions"><button className="button button--lime" onClick={openStart}>Get to know PortfolioX <Icon name="arrow" size={18} /></button><p>Your investments.<br />A clearer point of view.</p></div><div className="closing-sticker" aria-hidden="true"><Icon name="spark" size={24} /><span>HERE’S TO<br />WHAT’S NEXT.</span></div></div></section>
     </main>
-    <footer className="site-footer page-width"><Brand /><p>An investment command center. In the making.</p><a href="#home">Back to top <Icon name="northeast" size={15} /></a><span className="footer-copyright">© {new Date().getFullYear()} PortfolioX</span></footer>
+    <footer className="site-footer page-width"><Brand /><p>Your personal investment command center.</p><a href="#home">Back to top <Icon name="northeast" size={15} /></a><span className="footer-copyright">© {new Date().getFullYear()} PortfolioX</span></footer>
     <GettingStartedDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
   </>;
 }

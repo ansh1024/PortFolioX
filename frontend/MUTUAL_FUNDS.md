@@ -35,7 +35,7 @@ ID is supplied on create and immutable in the edit UI. PUT sends the complete re
 
 The real route remains account-blocked and makes no private requests. Supply stable api=createMutualFundApi(options), trusted ADMIN/USER role, and optional sipApi=createSipHoldingApi(options) when authentication is implemented. The existing shared requestJson transport and existing SIP adapter are reused; neither stores credentials. No login/JWT, CORS/security or database changes are included.
 
-A non-auth SIP failure preserves the fund catalogue and shows a separate retry message. A 401/403 from either resource clears both resources. Reads abort on unmount; unavailable, empty, malformed and failed responses stay distinct. Native dialogs support Escape and focus return. Unsaved-change confirmation keeps the form mounted; save/delete pending states prevent closing and duplicate submissions.
+A non-auth SIP failure preserves the fund catalogue and shows a separate retry message. A 401 from either resource clears both resources. A 403 is a permission error; independently loaded resources are preserved. Reads abort on unmount; unavailable, empty, malformed and failed responses stay distinct. Native dialogs support Escape and focus return. Unsaved-change confirmation keeps the form mounted; save/delete pending states prevent closing and duplicate submissions.
 
 ## Redesign file inventory
 

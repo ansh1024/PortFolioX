@@ -1,3 +1,4 @@
+import { recordObject, recordId, optionalText, optionalNumber } from '../../api/recordValidation.js';
 export const categories = ['EQUITY', 'DEBT', 'HYBRID', 'OTHERS'];
 export const periods = [['return1Day','1D'],['return1Month','1M'],['return6Month','6M'],['return1Year','1Y'],['return3Year','3Y'],['return5Year','5Y']];
 export const fields = ['fundId','fundName','amc','category','nav','aum',...periods.map(([key])=>key)];
@@ -42,3 +43,5 @@ export function catalogueSummary(funds) {
 export function associatedHoldings(holdings, fundId) {
   return holdings ? holdings.filter(holding => holding.mutualFundId === fundId) : null;
 }
+
+export const validFund = fund => recordObject(fund) && recordId(fund.fundId) && ['fundName','amc','category'].every(key => optionalText(fund[key])) && ['nav','aum',...periods.map(([key])=>key)].every(key => optionalNumber(fund[key]));

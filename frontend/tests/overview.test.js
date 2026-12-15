@@ -83,8 +83,8 @@ test('partial error keeps verified data and does not imply an empty portfolio', 
   assert.equal(model.sipInvested, null);
   assert.equal(model.empty, false);
 });
-test('401/403 discards partial account data', async () => {
-  for (const status of [401, 403]) {
+test('401 discards partial account data', async () => {
+  for (const status of [401]) {
     const result = await loadOverview({ request: async path => {
       if (path === '/journal/me') throw new ApiError('Denied', status);
       return [{ applicationId: 'test' }];

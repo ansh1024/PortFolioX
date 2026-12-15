@@ -24,7 +24,8 @@ function App() {
     const request = async (path, { method = 'GET', body, signal } = {}) => {
       if (mode === 'Loading') return new Promise((resolve, reject) => signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError'))));
       if (mode === 'Error') throw new ApiError('Test connection error', 500);
-      if (mode === 'Denied') throw new ApiError('Test session unavailable', 401);
+      if (mode === 'Forbidden') throw new ApiError('Test permission denied', 403);
+    if (mode === 'Denied') throw new ApiError('Test session unavailable', 401);
       if (path === '/sip-holdings') {
         if (mode === 'Partial SIP') throw new ApiError('Test SIP failure', 500);
         return mode === 'Empty' ? [] : [{ holdingId: '101', mutualFundId: 'TEST-A', frequency: 'MONTHLY' }];
@@ -41,7 +42,7 @@ function App() {
     };
     return { api: createMutualFundApi({ request }), sipApi: createSipHoldingApi({ request }) };
   }, [mode]);
-  return <><p>TEST HARNESS · Synthetic fund records · No backend requests</p><div>{['Admin', 'User', 'Empty', 'Loading', 'Error', 'Denied', 'Write error', 'Detail error', 'Partial SIP', 'Pagination'].map(value => <button key={value} onClick={() => setMode(value)}>{value}</button>)}</div>
+  return <><p>TEST HARNESS · Synthetic fund records · No backend requests</p><div>{['Admin', 'User', 'Empty', 'Loading', 'Error', 'Forbidden', 'Denied', 'Write error', 'Detail error', 'Partial SIP', 'Pagination'].map(value => <button key={value} onClick={() => setMode(value)}>{value}</button>)}</div>
     <MemoryRouter initialEntries={['/dashboard/mutual-funds']}><Routes><Route element={<DashboardLayout />}><Route path="/dashboard/mutual-funds" element={<MutualFundsPage key={mode} {...connection} role={mode === 'User' ? 'USER' : 'ADMIN'} />} /></Route></Routes></MemoryRouter>
   </>;
 }

@@ -33,7 +33,7 @@ Score response displays GMP/subscription/fundamental/sector/historical component
 
 Supply a stable `api = createIpoApi({ baseUrl, headers })` or `createIpoApi({ request: authenticatedRequest })` to `IpoTrackerPage`, and a trusted `role` of ADMIN/USER. The custom transport receives `(path, {method, body, signal})`, where body is an object; `requestJson` handles JSON serialization. Role gates are UI affordances; backend authorization and ownership remain authoritative. No role is inferred from arbitrary local storage or supplied user IDs. A same-origin gateway or permitted backend CORS/proxy is still required for direct connectivity; this task does not alter those settings.
 
-Read loading uses cancellation, distinguishes empty from unavailable records, retains independent successful resources after non-auth failures, and clears both resources after 401/403. Writes show server field errors, pending state, successful completion feedback and refresh the lists. Mutations are not retried automatically. Native dialogs support focus management, Escape, backdrop dismissal and focus return; destructive actions have a confirmation view. Writes cannot be submitted twice while pending.
+Read loading uses cancellation, distinguishes empty from unavailable records, retains independent successful resources after non-auth failures, and clears both resources after 401. A 403 remains a permission error for the affected resource. Writes show server field errors, pending state, successful completion feedback and refresh the lists. Mutations are not retried automatically. Native dialogs support focus management, Escape, backdrop dismissal and focus return; destructive actions have a confirmation view. Writes cannot be submitted twice while pending.
 
 ## Verification
 

@@ -1,3 +1,5 @@
+import { optionalText, recordObject } from '../../api/recordValidation.js';
+import { validDate } from '../ipo/ipoModel.js';
 import { ApiError } from '../../api/client.js';
 
 export const overviewEndpoints = {
@@ -11,7 +13,7 @@ export async function loadOverview({ request, signal } = {}) {
   const entries = await Promise.all(Object.entries(overviewEndpoints).map(async ([key, path]) => {
     try {
       const data = await request(path, { signal });
-      if (!Array.isArray(data) || data.some(item => !item || typeof item !== 'object' || Array.isArray(item))) {
+      if (!Array.isArray(data) || data.some(item => !recordObject(item) || !['companyName','mutualFundName','content','frequency','riskCategory','updatedAt','createdAt','calculatedAt'].every(field => optionalText(item[field])))) {
         throw new ApiError('Unexpected account data format.');
       }
       return [key, { status: 'ready', data }];
@@ -22,7 +24,7 @@ export async function loadOverview({ request, signal } = {}) {
   }));
   const resources = Object.fromEntries(entries);
   // Never retain a partial account response after authentication has failed.
-  if (entries.some(([, value]) => [401, 403].includes(value.statusCode))) {
+  if (entries.some(([, value]) => value.statusCode === 401)) {
     return { status: 'blocked', resources: {} };
   }
   return { status: entries.every(([, value]) => value.status === 'error') ? 'error' : 'ready', resources };
@@ -40,9 +42,14 @@ function amount(value) {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 function date(value) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(T|$)/.test(value)) return null;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(T|$)/.test(value) || !validDate(value.slice(0, 10))) return null;
   const timestamp = Date.parse(value);
   return Number.isFinite(timestamp) ? timestamp : null;
+}
+function sumAmounts(values) {
+  if (!values || values.some(value => value === null)) return null;
+  const sum = values.reduce((total, value) => total + value, 0);
+  return Number.isFinite(sum) ? sum : null;
 }
 export function formatDate(value) {
   return date(value) === null ? 'Date not recorded' : new Intl.DateTimeFormat('en-IN', {
@@ -57,15 +64,14 @@ export function deriveOverview(resources = {}) {
   const journals = read('journals');
   const profiles = read('profiles');
   const invested = holdings?.map(item => amount(item.investedAmount));
-  const sipInvested = invested && invested.every(value => value !== null)
-    ? invested.reduce((sum, value) => sum + value, 0) : null;
+  const sipInvested = sumAmounts(invested);
   const fundIds = holdings?.map(item => item.mutualFundId);
   const fundCount = fundIds && fundIds.every(id => typeof id === 'string' && id.length)
     ? new Set(fundIds).size : null;
   const contributions = holdings ? Object.entries(holdings.reduce((groups,item) => { const key=item.frequency || 'UNSPECIFIED'; (groups[key] ||= []).push(item); return groups; }, Object.create(null)))
     .map(([frequency, items]) => {
       const amounts = items.map(item => amount(item.sipAmount));
-      return { frequency, amount: amounts.every(value => value !== null) ? amounts.reduce((sum, value) => sum + value, 0) : null };
+      return { frequency, amount: sumAmounts(amounts) };
     }) : [];
   const activity = (journals || []).map(item => ({
     id: item.journalId, title: item.companyName || 'IPO decision',

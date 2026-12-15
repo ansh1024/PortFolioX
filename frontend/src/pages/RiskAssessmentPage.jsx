@@ -1,3 +1,4 @@
+import useOperationGate from '../hooks/useOperationGate.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import LayoutIcon from '../components/layout/LayoutIcon.jsx';
@@ -15,6 +16,7 @@ import '../styles/risk-assessment.css';
 const scoringRoute = sectionUrl(dashboardSections.find(section => section.path === 'ipo-scoring'));
 export default function RiskAssessmentPage({ api = null, questions = riskQuestionnaire }) {
   const state = useRiskAssessment(api);
+  const gate = useOperationGate(api);
   const [active, setActive] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -24,6 +26,7 @@ export default function RiskAssessmentPage({ api = null, questions = riskQuestio
   const [inspected, setInspected] = useState(null);
   const writing = useRef(false);
   const wizardSection = useRef(null);
+  useEffect(() => { writing.current = false; setBusy(false); setError(''); setActive(false); setNotice(''); }, [gate]);
   const loading = state.status === 'loading';
   const blocked = state.status === 'blocked';
   const configured = hasQuestionnaire(questions);
@@ -41,15 +44,18 @@ export default function RiskAssessmentPage({ api = null, questions = riskQuestio
   }
   async function assess(body) {
     if (!api || state.status !== 'ready' || !configured || writing.current) return;
+    const ticket = gate.begin(); if (!ticket) return;
     writing.current = true; setBusy(true); setError(''); setFields({});
     try {
       const profile = await api.assess(body);
+      if (!gate.current(ticket)) return;
       if (!validProfile(profile)) throw new Error('The server returned an invalid assessment result. Refresh your profiles before submitting again.');
       state.accept(profile); setActive(false); setNotice('Assessment saved. The score and category below are returned by the backend.');
     } catch (problem) {
-      if ([401, 403].includes(problem.status)) { state.invalidate(); setInspected(null); setActive(false); setNotice(problem.message || 'Account connection is required.'); }
+      if (!gate.current(ticket)) return;
+      if (problem.status === 401) { state.invalidate(); setInspected(null); setActive(false); setNotice(problem.message || 'Account connection is required.'); }
       else { setError(problem.message || 'The assessment could not be saved.'); setFields(problem.fields || {}); }
-    } finally { writing.current = false; setBusy(false); }
+    } finally { if (gate.finish(ticket)) { writing.current = false; setBusy(false); } }
   }
   return <div className="ra-page">
     <header className="ra-page-heading"><div><p className="ra-overline">INVESTMENT INTELLIGENCE / YOUR PROFILE</p><h2>Risk, with perspective<span>.</span></h2><p>Understand the capacity behind your next decision.</p></div><div className="ipo-actions"><Link className="ipo-button" to={scoringRoute}>IPO scoring ↗</Link><button className="ipo-button" disabled={loading || blocked || busy} onClick={state.reload}>↻ Refresh</button></div></header>

@@ -16,7 +16,8 @@ function App() {
     let next = 103;
     const request = async (path, { method = 'GET', signal, body } = {}) => {
       if (mode === 'Loading') return new Promise((resolve, reject) => signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError'))));
-      if (mode === 'Denied') throw new ApiError('Test account unavailable', 401);
+      if (mode === 'Forbidden') throw new ApiError('Test permission denied', 403);
+    if (mode === 'Denied') throw new ApiError('Test account unavailable', 401);
       if (mode === 'Error') throw new ApiError('Test connection failed', 500);
       if (path === '/risk-profiles/me') {
         if (method === 'POST') {
@@ -36,7 +37,7 @@ function App() {
     };
     return { risk: createRiskAssessmentApi({ request }), scoring: createIpoScoringApi({ request }) };
   }, [mode]);
-  return <MemoryRouter initialEntries={['/dashboard/risk-assessment']}><p>TEST HARNESS · Synthetic API responses · No backend requests or financial recommendations</p><div>{['Records', 'Empty', 'Loading', 'Error', 'Denied', 'Missing metrics', 'Malformed result', 'Assessment error'].map(value => <button key={value} onClick={() => setMode(value)}>{value}</button>)} <Link to="/dashboard/risk-assessment">Risk route</Link> · <Link to="/dashboard/ipo-scoring">Scoring route</Link></div><Routes><Route element={<DashboardLayout />}><Route path="/dashboard/risk-assessment" element={<RiskAssessmentPage key={`risk-${mode}`} api={apis.risk} />} /><Route path="/dashboard/ipo-scoring" element={<IpoScoringPage key={`score-${mode}`} api={apis.scoring} />} /></Route></Routes></MemoryRouter>;
+  return <MemoryRouter initialEntries={['/dashboard/risk-assessment']}><p>TEST HARNESS · Synthetic API responses · No backend requests or financial recommendations</p><div>{['Records', 'Empty', 'Loading', 'Error', 'Forbidden', 'Denied', 'Missing metrics', 'Malformed result', 'Assessment error'].map(value => <button key={value} onClick={() => setMode(value)}>{value}</button>)} <Link to="/dashboard/risk-assessment">Risk route</Link> · <Link to="/dashboard/ipo-scoring">Scoring route</Link></div><Routes><Route element={<DashboardLayout />}><Route path="/dashboard/risk-assessment" element={<RiskAssessmentPage key={`risk-${mode}`} api={apis.risk} />} /><Route path="/dashboard/ipo-scoring" element={<IpoScoringPage key={`score-${mode}`} api={apis.scoring} />} /></Route></Routes></MemoryRouter>;
 }
 const root = import.meta.hot?.data.root || createRoot(document.getElementById('root'));
 if (import.meta.hot) import.meta.hot.data.root = root;

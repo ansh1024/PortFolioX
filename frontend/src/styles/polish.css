@@ -15,3 +15,111 @@
 @media(prefers-reduced-motion:reduce){.dash-shell *, .auth-shell *{scroll-behavior:auto;animation-duration:.01ms;animation-delay:0s;transition-duration:.01ms}}
 
 .site-header .desktop-nav a{padding-block:12px}.site-footer p{font-size:12px;line-height:1.8}.hero-copy>p{line-height:1.8}.site-header .mobile-nav a{min-height:44px}.faq-section .faq-answer{font-size:14px}
+
+/* Final audit · existing layouts and palette retained.
+ * Hallmark · pre-emit critique: P4 H4 E4 S5 R5 V4 */
+.dash-shell :is(h1,h2,h3,h4) { font-style: normal; overflow-wrap: anywhere; }
+.dash-content { padding-block: var(--ui-section-gap); }
+.dash-shell :is(.ipo-page,.mf-page,.sip-page,.ra-page,.sc-page,.dj-page,.pf-page) { gap: var(--ui-section-gap); }
+.dash-shell :is(.ipo-intro h2,.mf-heading h2,.sip-heading h2,.ra-page-heading h2,.sc-page-heading h2,.pf-heading h2) {
+  font-size: clamp(27px,2.6vw,34px); line-height: 1.25; letter-spacing: -.04em;
+}
+.dash-shell :is(.mf-heading>div>p:last-child,.pf-heading>div>p:last-child,.ov-intro__copy) { font-size: var(--ui-text); line-height: 1.8; }
+.dash-shell :is(.mf-overline,.ipo-eyebrow,.ra-overline,.sc-overline,.pf-heading>div>p:first-child,.ov-kicker,.dj-kicker,.dash-nav-caption,.dash-topbar__eyebrow) { font-size: 10px; letter-spacing: .09em; line-height: 1.6; }
+.dash-shell :is(.ipo-panel,.ipo-calendar,.ipo-application-snapshot,.ov-metric,.ra-profile-card,.ra-wizard,.mf-fund-card,.pf-workspace,.pf-panel) { border-radius: var(--ui-panel-radius); }
+.dash-shell :is(.ipo-panel,.sc-results,.sc-run-panel,.sc-visit-panel,.ra-wizard,.pf-panel) { padding: var(--ui-panel-padding); }
+.dash-shell :is(.ipo-button,.sip-hero-button,.ov-toolbar nav a,.ov-refresh,.ov-circle-link,.ov-text-link,.ov-notice button,.mf-open,.mf-actions-menu summary,.mf-category-counts button,.mf-research-tabs button,.mf-fund-card footer button,.ipo-view-switch button,.sip-mix-legend button,.ra-review button,.sc-factor-explanations summary) { min-height: var(--ui-control-height); }
+.dash-shell :is(.ipo-button,.sip-hero-button) { font-size: var(--ui-control); border-radius: var(--ui-control-radius); }
+.dash-shell :is(.ipo-summary p,.ipo-panel__foot,.ipo-calendar footer,.ipo-record-count,.ipo-table-wrap th,.ipo-table-wrap td,.ipo-company small,.mf-sync,.mf-account-note,.mf-overview-metrics small,.mf-distribution p,.mf-universe small,.mf-field-help,.mf-fund-card footer,.ov-caption,.ov-footnote,.ov-account-note,.ov-toolbar nav a,.ov-connection,.ov-date time,.ov-disclaimer,.ov-status,.ra-intro-panel>p,.ra-status-panel p,.ra-profile-card>p,.ra-profile-card>footer>span,.ra-progress-label,.ra-category-guide p,.ra-review dt,.pf-fields dt,.pf-panel-note,.pf-footer,.dj-board>footer,.dj-editor footer>span) { font-size: var(--ui-caption); line-height: 1.8; }
+.dash-shell :is(.ipo-table-wrap td,.mf-table td) { font-variant-numeric: tabular-nums; }
+.dash-shell :is(.ipo-summary h3,.mf-overview-metrics>div>span,.ov-metric h3,.ov-panel__foot,.ov-contributions dt,.ov-ipo-summary dt,.sip-card dt,.sip-card dd,.sip-pill,.sc-summary-strip small,.sc-run-panel>header>span:last-child) { font-size: var(--ui-control); }
+.dash-shell :is(.ov-toolbar nav a,.ov-text-link,.ov-notice button,.mf-open,.mf-actions-menu summary,.ra-review button) { display: inline-flex; align-items: center; justify-content: center; }
+.dash-shell :is(.ov-circle-link,.mf-open,.mf-actions-menu summary) { min-width: 44px; }
+.dash-shell .dash-topbar { min-height: 80px; }
+.dash-shell .dash-sidebar__note { padding-block: 18px; }
+.dash-shell .dash-nav-link { transition: background-color .15s var(--ease-out),color .15s var(--ease-out); }
+.dash-shell :is(.ipo-button,.ov-refresh):active:not(:disabled) { transform: translateY(1px); }
+.dash-shell :is(.ipo-field input,.ipo-field select,.ipo-field textarea):hover:not(:disabled) { background: var(--color-accent-subtle); }
+.dash-shell :is(.ipo-field input,.ipo-field select,.ipo-field textarea):disabled { cursor: not-allowed; opacity: .65; }
+.dash-shell .ipo-success { color: var(--color-positive); background: var(--color-positive-surface); }
+.dash-shell .mf-return-grid strong[data-sign="positive"] { color: var(--color-positive); }
+.dash-shell .mf-return-grid strong[data-sign="negative"] { color: var(--color-error); }
+.dash-shell .mf-return-grid strong[data-sign="neutral"] { color: var(--color-ink); }
+.dash-shell .mf-chart { min-height: 140px; }
+.dash-shell .mf-header-actions { min-width: 0; }
+.dash-shell .mf-overview { border-radius: var(--ui-panel-radius); }
+.dash-shell .mf-chart-tooltip { font-size: var(--ui-caption); }
+.dash-shell .sip-portfolio-main { min-height: 200px; }
+.dash-shell .sip-sculpture { max-width: 260px; }
+.dash-shell .sip-card-cover { opacity: .65; }
+.dash-shell .ra-answer-options input { flex-shrink: 0; width: 18px; height: 18px; }
+.dash-shell .ra-answer-number { align-self: flex-start; }
+.dash-shell .ra-review dd { align-items: flex-start; }
+.dash-shell .ra-review button { flex-shrink: 0; padding-inline: 8px; }
+.dash-shell .sc-factor-explanations summary { gap: 12px; }
+.dash-shell .sc-breakdown p { font-size: var(--ui-caption); line-height: 1.8; }
+.dash-shell .dj-hero { background: linear-gradient(120deg,var(--color-accent-subtle),var(--color-workspace-panel)); }
+.dash-shell .dj-hero::before { opacity: .18; }
+.dash-shell .dj-card { animation: none; }
+.dash-shell .dj-card:hover { transform: none; }
+.dash-shell .dj-card h3 button { min-height: 44px; }
+.dash-shell .pf-navigation button { min-height: 44px; }
+.dash-shell .pf-panel>header>span { font-size: var(--ui-caption); }
+.dash-shell .pf-avatar { border-radius: var(--ui-panel-radius); }
+.ipo-dialog { margin: auto; overscroll-behavior: contain; }
+.ipo-dialog .ipo-dialog__inner { padding: var(--ui-panel-padding); }
+.ipo-dialog h2 { font-size: 22px; line-height: 1.4; overflow-wrap: anywhere; }
+.ipo-dialog :is(.ipo-field label,.ipo-field__error,.mf-disclosure,.mf-definition dt,.sip-definition dt,.dj-editor-company p,.dj-prompts p) { font-size: var(--ui-caption); }
+.ipo-dialog :is(.ipo-field input,.ipo-field select,.ipo-field textarea) { min-height: 44px; background: var(--color-paper); color: var(--color-ink); }
+.ipo-dialog :is(.ipo-button,.mf-research-tabs button,.dj-prompts summary) { min-height: 44px; font-size: var(--ui-control); }
+.ipo-dialog :is(a,button,input,select,textarea,summary):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.ipo-dialog .dj-editor textarea { line-height: 1.8; }
+.auth-shell .auth-required-note { font-size: var(--ui-caption); }
+.auth-shell .auth-field { min-height: 102px; }
+.auth-shell .auth-field input::placeholder { font-size: var(--ui-text); }
+.auth-shell .auth-field-error { margin-top: 6px; }
+.start-dialog .button { margin-top: 12px; }
+.hero__heading>p { max-width: 66ch; margin-inline: auto; line-height: 1.8; }
+@media(hover:hover) {
+  .dash-shell .ov-toolbar nav a:hover { color: var(--color-blue); background: var(--color-accent-subtle); }
+  .dash-shell .mf-open:hover { background: var(--color-accent-subtle); }
+}
+@media(max-width:700px) {
+  .dash-content { padding-inline: 16px; }
+  .dash-shell { --ui-panel-padding: 18px; --ui-section-gap: 20px; }
+  .dash-shell .dash-topbar { min-height: 76px; }
+  .dash-shell :is(.mf-heading,.pf-heading) { align-items: flex-start; flex-direction: column; }
+  .dash-shell .mf-header-actions { justify-items: start; }
+  .dash-shell :is(.mf-table,.ipo-table-wrap) { overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  .dash-shell .sc-run-panel form { grid-template-columns: minmax(0,1fr); }
+  .dash-shell .ra-review dd { flex-direction: column; gap: 4px; }
+  .dash-shell .ra-review button { padding-left: 0; }
+  .ipo-dialog { width: calc(100% - 24px); max-height: calc(100dvh - 24px); }
+  .ipo-dialog :is(input,select,textarea) { font-size: 16px; }
+  .ipo-dialog .ipo-dialog__inner { padding: 18px; }
+  .auth-shell .auth-card { padding: 28px 20px; }
+}
+@media(max-width:374px) {
+  .dash-shell .ipo-summary { grid-template-columns: minmax(0,1fr); }
+  .dash-shell .ov-metrics { grid-template-columns: minmax(0,1fr); }
+  .dash-shell .dash-topbar__eyebrow { display: none; }
+}
+@media(min-width:60rem) {
+  .ipo-dialog--drawer { margin: 0 0 0 auto; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .dash-shell *, .auth-shell * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Native modals trap focus; lock the background scroll as well. */
+body:has(dialog[open]) { overflow-y: hidden; }
+
+/* Journal: a rich blue surface in dark mode with explicitly paired text. */
+.dash-shell[data-theme="dark"] .dj-hero {
+  background: linear-gradient(125deg,var(--color-journal-hero-start),var(--color-journal-hero-end));
+  color: var(--color-journal-hero-text);
+  border-color: var(--color-journal-hero-line);
+}
+.dash-shell[data-theme="dark"] .dj-hero h2 { color: var(--color-journal-hero-text); }
+.dash-shell[data-theme="dark"] .dj-hero :is(.dj-kicker,.dj-hero-copy>p,.dj-hero-foot) { color: var(--color-journal-hero-muted); }
+.dash-shell[data-theme="dark"] .dj-hero-foot { border-color: var(--color-journal-hero-line); }

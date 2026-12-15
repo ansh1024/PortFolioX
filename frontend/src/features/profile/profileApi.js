@@ -1,3 +1,4 @@
+import { validProfile } from '../risk-assessment/riskAssessmentModel.js';
 import { requestJson, ApiError } from '../../api/client.js';
 import { validUser } from './profileModel.js';
 export function createProfileApi({request=requestJson}={}) { return {
@@ -17,6 +18,6 @@ export async function loadProfile(api,userId,signal) {
   if(results.some(r=>r.status==='rejected' && r.reason?.status===401))return {status:'unauthenticated',user:null,profiles:null,errors:{}};
   const [u,r]=results;
   const user=u.status==='fulfilled' && validUser(u.value,userId)?u.value:null;
-  const profiles=r.status==='fulfilled' && Array.isArray(r.value)?r.value:null;
+  const profiles=r.status==='fulfilled' && Array.isArray(r.value) && r.value.every(validProfile)?r.value:null;
   return {status:user?'ready':'error',user,profiles,errors:{...(!user?{user:u.reason?.message || 'Account details could not be loaded.'}:{}),...(!profiles?{risk:r.reason?.message || 'Risk information could not be loaded.'}:{})}};
 }

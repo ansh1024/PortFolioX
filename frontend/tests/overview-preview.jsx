@@ -1,3 +1,5 @@
+import useDashboardTheme from '../src/hooks/useDashboardTheme.js';
+import ThemeToggle from '../src/components/layout/ThemeToggle.jsx';
 // Development-only state harness. Not an application route or production build entry.
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -20,9 +22,10 @@ const fixtures = {
 
 function StateHarness() {
   const [status, setStatus] = useState('loading');
+  const {theme,toggleTheme}=useDashboardTheme();
   const resources = ['ready', 'populated'].includes(status) ? Object.fromEntries(Object.keys(overviewEndpoints).map(key => [key, { status: 'ready', data: status === 'populated' ? fixtures[key] : [] }])) : {};
-  return <MemoryRouter><div className="dash-shell" data-theme="light"><div className="dash-content">
-    <p>TEST HARNESS · Synthetic records only · No account requests</p>
+  return <MemoryRouter><div className="dash-shell" data-theme={theme}><div className="dash-content">
+    <p>TEST HARNESS · Synthetic records only · No account requests</p><ThemeToggle theme={theme} onToggle={toggleTheme}/>
     <nav aria-label="Test states">{['loading', 'ready', 'populated', 'connected-empty', 'error', 'blocked'].map(value => <button className="text-button" key={value} onClick={() => setStatus(value)}>{value}</button>)}</nav>
     {status === 'connected-empty' ? <OverviewPage loader={emptyLoader} /> : <OverviewContent status={status === 'populated' ? 'ready' : status} resources={resources} reload={() => setStatus('loading')} />}
   </div></div></MemoryRouter>;

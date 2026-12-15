@@ -35,7 +35,7 @@ test('scoring loader never turns a failure into an empty success', async () => {
   assert.equal((await loadScoringIpos(null)).status, 'blocked');
   assert.deepEqual((await loadScoringIpos({ list: async () => [] })).ipos, []);
   assert.equal((await loadScoringIpos({ list: async () => ({}) })).status, 'error');
-  assert.equal((await loadScoringIpos({ list: async () => { throw { status: 403 }; } })).status, 'blocked');
+  assert.equal((await loadScoringIpos({ list: async () => { throw { status: 403 }; } })).status, 'error');
 });
 
 test('catalogue filters real issue data and sorts numerically with missing prices last', () => {

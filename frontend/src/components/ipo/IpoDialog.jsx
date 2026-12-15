@@ -13,9 +13,10 @@ export default function IpoDialog({ title, onClose, busy, children, variant }) {
     };
   }, []);
   useEffect(() => {
-    ref.current.querySelector('button')?.focus();
+    const dialog = ref.current;
+    (dialog.querySelector('input:not(:disabled),select:not(:disabled),textarea:not(:disabled)') || dialog.querySelector('h2'))?.focus();
   }, [title]);
-  return <dialog className={`ipo-dialog${variant === 'drawer' ? ' ipo-dialog--drawer' : ''}`} ref={ref} aria-labelledby={titleId} onCancel={event => { event.preventDefault(); if (!busy) onClose(); }} onClick={event => { if (event.target === event.currentTarget && !busy) onClose(); }}>
-    <div className="ipo-dialog__inner"><header><h2 id={titleId}>{title}</h2><button className="ipo-icon-button" onClick={onClose} disabled={busy} aria-label="Close dialog"><LayoutIcon name="close" /></button></header>{children}</div>
+  return <dialog className={`ipo-dialog${variant === 'drawer' ? ' ipo-dialog--drawer' : ''}`} ref={ref} aria-labelledby={titleId} aria-busy={!!busy} onCancel={event => { event.preventDefault(); if (!busy) onClose(); }} onClick={event => { if (event.target === event.currentTarget && !busy) onClose(); }}>
+    <div className="ipo-dialog__inner"><header><h2 id={titleId} tabIndex={-1}>{title}</h2><button className="ipo-icon-button" onClick={onClose} disabled={busy} aria-label="Close dialog"><LayoutIcon name="close" /></button></header>{children}</div>
   </dialog>;
 }

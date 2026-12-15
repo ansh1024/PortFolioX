@@ -30,7 +30,7 @@ IPOs evaluated counts distinct IPO IDs among captured responses; saved scoring r
 
 The real route passes no adapter, sends no private requests and displays account connection pending. A stable api=createIpoScoringApi(options) with existing authenticated transport is required later. No login, JWT or security changes are part of this task. Backend ownership/authorization is not bypassed.
 
-Explicit mutations use a synchronous pending guard, disable repeated submissions and verify returned IPO identity and required score fields. A malformed response is not shown as a successful score; the UI notes a log may already exist and does not retry automatically. Missing metrics/prerequisites and network/server errors are shown honestly. A 401/403 clears the catalogue, captured responses and inspected score. Missing IPO/metrics errors can be generic 500s with the unchanged exception handling. Backend max+1 ID generation/concurrency remains unchanged.
+Explicit mutations use a synchronous pending guard, disable repeated submissions and verify returned IPO identity and required score fields. A malformed response is not shown as a successful score; the UI notes a log may already exist and does not retry automatically. Missing metrics/prerequisites and network/server errors are shown honestly. A 401 clears the catalogue, captured responses and inspected score. A 403 displays permission denied without clearing the session or unrelated results. Missing IPO/metrics errors can be generic 500s with the unchanged exception handling. Backend max+1 ID generation/concurrency remains unchanged.
 
 ## Files
 

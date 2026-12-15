@@ -25,12 +25,13 @@ function fixtureApi(mode, rejectWrite) {
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
     if (mode === 'Loading') return new Promise((resolve, reject) => signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true }));
     if (mode === 'Error') throw new ApiError('Test network error', 500);
+    if (mode === 'Forbidden') throw new ApiError('Test permission denied', 403);
     if (mode === 'Denied') throw new ApiError('Test session unavailable', 401);
     if (method !== 'GET' && rejectWrite.current) { rejectWrite.current = false; throw new ApiError('Test write rejected. Please correct the record.', 400, { companyName: 'Test company error from server' }); }
     const url = new URL(path, 'http://fixture.invalid');
     const parts = url.pathname.split('/').filter(Boolean);
     if (parts[0] === 'ipos') {
-      if (parts[2] === 'score') return { totalScore: 50, gmpScore: 10, subscriptionScore: 0, fundamentalScore: 20, sectorScore: 10, historicalScore: 10, verdict: 'WATCH', calculatedAt: new Date().toISOString() };
+      if (parts[2] === 'score') return { scoreLogId: 'TEST-1', ipoId: Number(parts[1]), companyName: ipos.find(item=>item.ipoId===Number(parts[1])).companyName, totalScore: 50, gmpScore: 10, subscriptionScore: 0, fundamentalScore: 20, sectorScore: 10, historicalScore: 10, verdict: 'WATCH', calculatedAt: new Date().toISOString() };
       if (method === 'GET') return structuredClone(parts[1] ? ipos.find(item => item.ipoId === Number(parts[1])) : ipos);
       if (method === 'POST') { const record = { ...body, ipoId: Math.max(0, ...ipos.map(item => item.ipoId)) + 1 }; ipos.push(record); return structuredClone(record); }
       if (method === 'PUT') { ipos = ipos.map(item => item.ipoId === Number(parts[1]) ? { ...body, ipoId: item.ipoId } : item); return structuredClone(ipos.find(item => item.ipoId === Number(parts[1]))); }
@@ -46,7 +47,7 @@ function Harness() {
   const [mode, setMode] = useState('Admin');
   const rejectWrite = useRef(false);
   const api = useMemo(() => mode === 'Disconnected' ? null : fixtureApi(mode, rejectWrite), [mode]);
-  return <><p>TEST HARNESS · Synthetic IPO records · No backend requests or real bids</p><nav aria-label="Test modes">{['Admin', 'User', 'Empty', 'Loading', 'Error', 'Denied', 'Disconnected'].map(value => <button className="text-button" key={value} onClick={() => setMode(value)}>{value}</button>)}<button className="text-button" onClick={() => { rejectWrite.current = true; }}>Reject next write</button></nav><MemoryRouter key={mode} initialEntries={['/dashboard/ipo-tracker']}><Routes><Route path="/dashboard" element={<DashboardLayout />}><Route path="ipo-tracker" element={<IpoTrackerPage api={api} role={mode === 'Admin' || mode === 'Empty' ? 'ADMIN' : 'USER'} />} /></Route></Routes></MemoryRouter></>;
+  return <><p>TEST HARNESS · Synthetic IPO records · No backend requests or real bids</p><nav aria-label="Test modes">{['Admin', 'User', 'Empty', 'Loading', 'Error', 'Forbidden', 'Denied', 'Disconnected'].map(value => <button className="text-button" key={value} onClick={() => setMode(value)}>{value}</button>)}<button className="text-button" onClick={() => { rejectWrite.current = true; }}>Reject next write</button></nav><MemoryRouter key={mode} initialEntries={['/dashboard/ipo-tracker']}><Routes><Route path="/dashboard" element={<DashboardLayout />}><Route path="ipo-tracker" element={<IpoTrackerPage api={api} role={mode === 'Admin' || mode === 'Empty' ? 'ADMIN' : 'USER'} />} /></Route></Routes></MemoryRouter></>;
 }
 const root = import.meta.hot?.data.root ?? createRoot(document.getElementById('root'));
 if (import.meta.hot) import.meta.hot.data.root = root;

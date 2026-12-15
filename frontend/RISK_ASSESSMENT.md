@@ -24,7 +24,7 @@ The real route permits answering and review, but saving remains disabled until a
 
 ## Behaviour and limitations
 
-The real route passes no API, makes no private requests and explicitly shows account connection pending. Profile loading, valid empty results, errors and unauthorized responses are distinct. Reads abort on unmount. Post failures preserve entered answers; synchronous write guards prevent duplicate submission. Accepted results come only from a validated response. 401/403 clears account records and inspected results. No JWT, backend, schema or security changes were made.
+The real route passes no API, makes no private requests and explicitly shows account connection pending. Profile loading, valid empty results, errors and unauthorized responses are distinct. Reads abort on unmount. Post failures preserve entered answers; synchronous write guards prevent duplicate submission. Accepted results come only from a validated response. 401 clears account records and inspected results. A 403 reports permission denied and preserves entered answers. No JWT, backend, schema or security changes were made.
 
 Saved profile history can be loaded from the existing GET route and inspected. Original answers and detailed personal characteristics cannot be reconstructed from the response. Server timestamps have no timezone; date labels preserve the supplied calendar date. Backend IllegalArgumentException validation may surface as generic 500 responses because field-level validation annotations/handling are absent. Max+1 numeric ID generation remains a backend concurrency limitation, unchanged here.
 

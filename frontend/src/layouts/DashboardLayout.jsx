@@ -1,3 +1,4 @@
+import useSessionRevision from '../hooks/useSessionRevision.js';
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../components/layout/Sidebar.jsx';
@@ -8,6 +9,7 @@ import useDashboardTheme from '../hooks/useDashboardTheme.js';
 
 export default function DashboardLayout() {
   const location = useLocation();
+  const sessionRevision = useSessionRevision();
   const { theme, toggleTheme } = useDashboardTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const drawer = useRef(null);
@@ -42,7 +44,7 @@ export default function DashboardLayout() {
     <aside className="dash-desktop-sidebar"><Sidebar /></aside>
     <div className="dash-body">
       <Topbar title={title} onMenuOpen={() => setMenuOpen(true)} menuOpen={menuOpen} theme={theme} onThemeToggle={toggleTheme} />
-      <main id="dashboard-content" className="dash-content" tabIndex={-1} ref={content}><Outlet /></main>
+      <main id="dashboard-content" className="dash-content" tabIndex={-1} ref={content}><Outlet key={sessionRevision} /></main>
       <footer className="dash-footer"><span>PortFolioX</span><span>Your investments. Your point of view.</span></footer>
     </div>
     <dialog id="dashboard-navigation" ref={drawer} className="dash-drawer" aria-label="Workspace navigation" onCancel={closeMenu} onClose={closeMenu} onClick={event => { if (event.target === event.currentTarget) closeMenu(); }}>

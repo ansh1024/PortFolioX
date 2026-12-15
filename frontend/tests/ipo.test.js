@@ -88,7 +88,7 @@ test('blocked loader sends no requests; valid empty lists are distinguishable', 
   assert.equal(loaded.status, 'ready'); assert.deepEqual(loaded.ipos, []);
 });
 test('partial load keeps other resource; authentication denial clears all account records', async () => {
-  const api = { listIpos: async () => [{ ipoId: 1 }], listApplications: async () => { throw new ApiError('Failed', 500); } };
+  const api = { listIpos: async () => [{ ipoId: 1, companyName: 'Test IPO' }], listApplications: async () => { throw new ApiError('Failed', 500); } };
   assert.equal((await loadTracker(api)).ipos.length, 1);
   api.listApplications = async () => { throw new ApiError('Denied', 401); };
   assert.deepEqual(await loadTracker(api), { status: 'blocked', ipos: null, applications: null, errors: {} });
